@@ -20,7 +20,7 @@ const PAGE = `<!doctype html>
   </form>
   <p id="save-error" role="alert" hidden></p>
   <p id="save-status" role="status" aria-live="polite" class="sr-only"></p>
-  <h2>Saved items</h2>
+  <h2 id="saved-heading" data-testid="eac-1-saved-heading">Saved items</h2>
   <p id="list-state">Loading…</p>
   <button type="button" id="retry" hidden>Retry</button>
   <ol id="saved-list" data-testid="eac-2-saved-list" hidden></ol>
@@ -39,6 +39,13 @@ const PAGE = `<!doctype html>
     const saveButton = document.getElementById("save-button");
     const errorBox = document.getElementById("save-error");
 
+    const heading = document.getElementById("saved-heading");
+    let savedCount = null;
+
+    function renderHeading() {
+      heading.textContent = savedCount === null ? "Saved items" : "Saved items (" + savedCount + ")";
+    }
+
     function addItem(item) {
       const li = document.createElement("li");
       const a = document.createElement("a");
@@ -55,6 +62,8 @@ const PAGE = `<!doctype html>
     }
 
     async function load() {
+      savedCount = null;
+      renderHeading();
       state.hidden = false;
       state.textContent = "Loading…";
       retry.hidden = true;
@@ -66,6 +75,8 @@ const PAGE = `<!doctype html>
         const { items } = await res.json();
         if (items.length === 0) state.textContent = "No saved items yet";
         else items.forEach(addItem);
+        savedCount = items.length;
+        renderHeading();
       } catch {
         state.textContent = "Could not load saved items";
         retry.hidden = false;
@@ -89,6 +100,10 @@ const PAGE = `<!doctype html>
         try { data = await res.json(); } catch {}
         if (!res.ok) throw new Error(data.error || "Could not save item");
         addItem(data);
+        if (savedCount !== null) {
+          savedCount += 1;
+          renderHeading();
+        }
         titleInput.value = "";
         document.getElementById("save-status").textContent = "Saved " + data.title + " as " + data.slug;
       } catch (err) {

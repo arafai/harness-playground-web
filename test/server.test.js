@@ -167,6 +167,14 @@ test("serves the save form and saved list on the home page", async () => {
   assert.ok(!html.includes("innerHTML"));
 });
 
+test("home page has a saved heading hook driven by savedCount", async () => {
+  const html = await (await fetch(`${base}/`)).text();
+  assert.ok(html.includes('data-testid="eac-1-saved-heading"'));
+  assert.ok(html.includes('id="saved-heading"'));
+  assert.ok(html.includes("savedCount"));
+  assert.ok(!html.includes("innerHTML"));
+});
+
 test("save flow through the proxy yields slug and link target", async () => {
   const res = await post("/api/items", { title: "<b>Hi</b>,  There!" });
   const item = await res.json();
