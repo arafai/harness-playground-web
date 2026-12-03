@@ -5,3 +5,8 @@ checks:
     runner: playwright
     paths: [acceptance/web.eac-2.spec.mjs]
     needs: [api, web]
+  - id: web.eac-1
+    criteria: [EAC-1]
+    runner: playwright
+    paths: [acceptance/web.eac-1.spec.mjs]
+    needs: [api, web]
